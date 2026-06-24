@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Coherencia y Cohesión Textual</title>
+
+<style>
+body {
+  font-family: Arial, sans-serif;
+  margin: 0;
+  padding: 0;
+  background: linear-gradient(135deg, #6a11cb, #2575fc);
+  color: #333;
+}
+
+.container {
+  max-width: 950px;
+  margin: 30px auto;
+  background: white;
+  padding: 25px;
+  border-radius: 15px;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+}
+
+h1 {
+  text-align: center;
+  color: #4a00e0;
+}
+
+.instruccion {
+  background: #fff3cd;
+  border-left: 8px solid #ffc107;
+  padding: 15px;
+  border-radius: 10px;
+  margin-bottom: 20px;
+  font-size: 16px;
+}
+
+.score {
+  font-size: 18px;
+  font-weight: bold;
+  margin-bottom: 10px;
+  color: #1b1b1b;
+}
+
+.dropzone {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  min-height: 70px;
+  border: 3px dashed #4a90e2;
+  padding: 15px;
+  border-radius: 12px;
+  background: #eaf4ff;
+}
+
+.words {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 15px;
+  min-height: 70px;
+  padding: 15px;
+  border-radius: 12px;
+  background: #f3e8ff;
+}
+
+.word {
+  padding: 10px 15px;
+  background: linear-gradient(135deg, #ff9a9e, #fad0c4);
+  border-radius: 10px;
+  cursor: grab;
+  user-select: none;
+  font-weight: bold;
+  box-shadow: 2px 2px 5px rgba(0,0,0,0.2);
+}
+
+button {
+  padding: 12px 18px;
+  margin-top: 15px;
+  border: none;
+  border-radius: 10px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+#checkBtn {
+  background: #28a745;
+  color: white;
+}
+
+#nextBtn {
+  background: #007bff;
+  color: white;
+  display: none;
+}
+
+.feedback {
+  margin-top: 15px;
+  padding: 15px;
+  border-radius: 10px;
+  font-weight: bold;
+}
+
+.correct {
+  background: #d4edda;
+  color: #155724;
+}
+
+.wrong {
+  background: #f8d7da;
+  color: #721c24;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>📘 Coherencia y Cohesión Textual</h1>
+
+<div class="instruccion">
+<strong>Instrucciones:</strong><br>
+Arrastra las palabras para formar correctamente cada oración.  
+Debes ordenar las ideas de manera coherente y lógica.  
+Si te equivocas, se te mostrará la respuesta correcta junto con una explicación.
+</div>
+
+<div class="score">
+Puntaje: <span id="score">0</span> / <span id="total">0</span>
+</div>
+
+<h3>🧩 Ordena la oración:</h3>
+
+<div class="dropzone" id="dropzone"></div>
+<div class="words" id="words"></div>
+
+<button id="checkBtn">Verificar</button>
+<button id="nextBtn">Siguiente oración</button>
+
+<div id="feedback" class="feedback"></div>
+
+</div>
+
+<script>
+const sentences = [
+  "El texto pierde claridad cuando las ideas no están bien organizadas.",
+  "Leer imágenes es importante porque ayuda a mejorar la comprensión.",
+  "Primero el texto presenta una idea, pero después termina sin relación con lo anterior.",
+  "La lectura no es solo juntar palabras, sino comprender su significado.",
+  "En el párrafo se presenta una idea, pero luego se cambia el tema y no se retoma.",
+  "El mensaje se pierde aunque las palabras estén bien escritas, si no hay coherencia.",
+  "La comprensión lectora mejora cuando se aplican estrategias adecuadas.",
+  "Un texto debe tener inicio, desarrollo y conclusión para ser claro.",
+  "Las ideas principales pierden sentido cuando faltan conectores."
+];
+
+let current = 0;
+let score = 0;
+
+document.getElementById("total").textContent = sentences.length;
+
+const wordsContainer = document.getElementById("words");
+const dropzone = document.getElementById("dropzone");
+const feedback = document.getElementById("feedback");
+
+function shuffle(array) {
+  return array.sort(() => Math.random() - 0.5);
+}
+
+function loadSentence() {
+  dropzone.innerHTML = "";
+  wordsContainer.innerHTML = "";
+  feedback.innerHTML = "";
+  document.getElementById("nextBtn").style.display = "none";
+
+  let words = sentences[current].split(" ");
+  let shuffled = shuffle([...words]);
+
+  shuffled.forEach(word => {
+    let div = document.createElement("div");
+    div.className = "word";
+    div.textContent = word;
+    div.draggable = true;
+
+    div.addEventListener("dragstart", e => {
+      e.dataTransfer.setData("text", e.target.textContent);
+    });
+
+    wordsContainer.appendChild(div);
+  });
+}
+
+dropzone.addEventListener("dragover", e => e.preventDefault());
+
+dropzone.addEventListener("drop", e => {
+  e.preventDefault();
+  let data = e.dataTransfer.getData("text");
+
+  let words = [...wordsContainer.querySelectorAll(".word")];
+  let dragged = words.find(w => w.textContent === data);
+
+  if (dragged) dropzone.appendChild(dragged);
+});
+
+document.getElementById("checkBtn").addEventListener("click", () => {
+  let answer = [...dropzone.querySelectorAll(".word")]
+    .map(w => w.textContent)
+    .join(" ");
+
+  let correct = sentences[current];
+
+  if (answer === correct) {
+    score++;
+    feedback.className = "feedback correct";
+    feedback.innerHTML = "✔ ¡Correcto! La oración tiene coherencia y cohesión.";
+  } else {
+    feedback.className = "feedback wrong";
+    feedback.innerHTML =
+      "✘ Incorrecto.<br><br>" +
+      "<b>Respuesta correcta:</b><br>" + correct +
+      "<br><br><b>Explicación:</b> El orden de las palabras no respeta la estructura lógica de la oración, lo que rompe la coherencia del texto.";
+  }
+
+  document.getElementById("score").textContent = score;
+  document.getElementById("nextBtn").style.display = "inline-block";
+});
+
+document.getElementById("nextBtn").addEventListener("click", () => {
+  current++;
+
+  if (current >= sentences.length) {
+    feedback.className = "feedback correct";
+    feedback.innerHTML = `🎉 Actividad terminada. Puntaje final: ${score} / ${sentences.length}`;
+    dropzone.innerHTML = "";
+    wordsContainer.innerHTML = "";
+    document.getElementById("checkBtn").disabled = true;
+    document.getElementById("nextBtn").style.display = "none";
+    return;
+  }
+
+  loadSentence();
+});
+
+loadSentence();
+</script>
+
+</body>
+</html>
